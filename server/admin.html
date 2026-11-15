@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>Noor Prayer · Delivery admin</title>
+    <style>
+      :root {
+        --bg: #f6f2e9;
+        --card: #fffdf8;
+        --ink: #23281f;
+        --muted: #6f766a;
+        --line: #e6dfd0;
+        --green: #1f6f54;
+        --green-soft: #e7f1ea;
+        --amber: #a4671a;
+        --amber-soft: #fbf0dd;
+        --red: #a5372c;
+        --red-soft: #fbe9e6;
+        --shadow: 0 1px 2px rgba(40, 45, 35, 0.05), 0 12px 32px -18px rgba(40, 45, 35, 0.35);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        padding: 32px 20px 64px;
+      }
+      .wrap { max-width: 1040px; margin: 0 auto; }
+      header {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 20px; flex-wrap: wrap; margin-bottom: 26px;
+      }
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .mark {
+        width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+        background: var(--green); color: #f6f2e9; font-size: 20px;
+      }
+      h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+      .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+      .live { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+      .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+      .pulse.on { background: var(--green); box-shadow: 0 0 0 4px rgba(31, 111, 84, 0.14); }
+      .pulse.warn { background: var(--amber); box-shadow: 0 0 0 4px rgba(164, 103, 26, 0.14); }
+      .pulse.bad { background: var(--red); box-shadow: 0 0 0 4px rgba(165, 55, 44, 0.14); }
+      .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 14px; }
+      .card, .panel {
+        background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .card { padding: 16px 18px; }
+      .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 6px; }
+      .value { font-size: 27px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .value small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+      .panel { padding: 18px 20px; }
+      .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+      .rows { display: grid; gap: 9px; }
+      .row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; }
+      .row span:first-child { color: var(--muted); }
+      .row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); margin-top: 14px; }
+      @media (max-width: 780px) { .cols { grid-template-columns: 1fr; } }
+      @media (max-width: 640px) {
+        body { padding: 22px 14px 48px; }
+        th, td { padding-right: 8px; }
+        .value { font-size: 23px; }
+        td.endpoint { max-width: 130px; }
+        /* keep the test button on screen on a phone */
+        #subsTable th:nth-child(2), #subsTable td:nth-child(2) { display: none; }
+      }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+      }
+      .badge.ok { background: var(--green-soft); color: var(--green); }
+      .badge.warn { background: var(--amber-soft); color: var(--amber); }
+      .badge.bad { background: var(--red-soft); color: var(--red); }
+      .badge.plain { background: #f1ede2; color: var(--muted); }
+      ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      ul.list li {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: baseline; gap: 12px; font-size: 14px;
+      }
+      ul.list .ev { text-align: left; }
+      ul.list .rel { white-space: nowrap; text-align: right; }
+      .when { font-variant-numeric: tabular-nums; font-weight: 600; }
+      .meta { color: var(--muted); font-size: 13px; }
+      .tablewrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+      th {
+        text-align: left; color: var(--muted); font-weight: 600; font-size: 11.5px;
+        text-transform: uppercase; letter-spacing: 0.06em; padding: 0 10px 8px 0; white-space: nowrap;
+      }
+      td { padding: 9px 10px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      td.time { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+      td.endpoint {
+        color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px; overflow-wrap: anywhere;
+      }
+      .empty { color: var(--muted); font-size: 14px; margin: 0; }
+      .btn {
+        font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px;
+        border-radius: 999px; border: 1px solid #cfdccf; background: #fff;
+        color: var(--green); cursor: pointer; white-space: nowrap;
+        transition: background 120ms ease, border-color 120ms ease;
+      }
+      .btn:hover:not(:disabled) { background: var(--green-soft); border-color: #b8cfbd; }
+      .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+      .btn:disabled { opacity: 0.55; cursor: default; }
+      .btn.danger { border-color: #e3b6ac; background: var(--red-soft); color: var(--red); }
+      .btn.danger:hover:not(:disabled) { background: #f8ded8; border-color: #d9a79a; }
+      .btn.ghost { border-color: var(--line); color: var(--muted); background: #fff; }
+      .btn.ghost:hover:not(:disabled) { background: #f4f0e6; }
+      .panel-actions { display: flex; align-items: center; gap: 8px; }
+      .result { min-height: 18px; margin-top: 4px; }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+      .panel-head h2 { margin: 0; }
+      .bulk { min-height: 20px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      section.panel + section.panel { margin-top: 14px; }
+      .note { color: var(--muted); font-size: 12.5px; margin: 14px 0 0; }
+      .error {
+        background: var(--red-soft); color: var(--red); border: 1px solid #f0cdc6;
+        padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="mark">☾</div>
+          <div>
+            <h1>Delivery admin</h1>
+            <p class="sub">Noor Prayer · background prayer alerts</p>
+          </div>
+        </div>
+        <div class="live"><span id="pulse" class="pulse"></span><span id="updated">connecting…</span></div>
+      </header>
+
+      <div id="error" class="error" hidden></div>
+
+      <section class="grid" id="cards"></section>
+
+      <section class="panel">
+        <h2>Scheduler health</h2>
+        <div class="rows" id="health"></div>
+      </section>
+
+      <div class="cols">
+        <section class="panel">
+          <h2>Next pushes</h2>
+          <ul class="list" id="upcoming"><li class="empty">Loading…</li></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Recent deliveries</h2>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Event</th><th>Subscriber</th><th>Result</th></tr>
+              </thead>
+              <tbody id="recent"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note">Activity since the server last started. Endpoints are masked.</p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Subscribers</h2>
+          <div class="panel-actions">
+            <button class="btn ghost" id="testAllCancel" type="button" hidden>Cancel</button>
+            <button class="btn" id="testAll" type="button">Send test to all</button>
+          </div>
+        </div>
+        <div class="bulk" id="bulkResult" aria-live="polite"></div>
+        <div class="tablewrap">
+          <table id="subsTable">
+            <thead>
+              <tr><th>Subscriber</th><th>Language</th><th>Alerts</th><th>Last sent</th><th>Test</th></tr>
+            </thead>
+            <tbody id="subs"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note">
+          Sends a notification to that device now, using the same delivery path as a prayer alert.
+          Devices are identified by a short hash — the full push endpoint never reaches this page.
+        </p>
+      </section>
+    </div>
+
+    <script type="module">
+      const REFRESH_MS = 15000;
+      const PRAYERS = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+      let lastFetchAt = 0;
+
+      const esc = (value) =>
+        String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+      function clock(iso) {
+        if (!iso) return '—';
+        return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function ago(seconds) {
+        if (seconds === null || seconds === undefined) return 'never';
+        if (seconds < 2) return 'just now';
+        if (seconds < 90) return `${Math.round(seconds)} s ago`;
+        if (seconds < 5400) return `${Math.round(seconds / 60)} min ago`;
+        return `${Math.round(seconds / 3600)} h ago`;
+      }
+
+      function until(ms) {
+        const seconds = Math.max(0, Math.round(ms / 1000));
+        if (seconds < 60) return `in ${seconds} s`;
+        if (seconds < 5400) return `in ${Math.round(seconds / 60)} min`;
+        return `in ${Math.round(seconds / 3600)} h`;
+      }
+
+      function duration(seconds) {
+        if (seconds < 90) return `${Math.round(seconds)} s`;
+        if (seconds < 5400) return `${Math.round(seconds / 60)} min`;
+        if (seconds < 172800) return `${(seconds / 3600).toFixed(1)} h`;
+        return `${Math.round(seconds / 86400)} days`;
+      }
+
+      function eventName(prayer, kind, lead) {
+        if (kind === 'test') return 'Test push';
+        const name = PRAYERS[prayer] || prayer || '—';
+        return kind === 'reminder' ? `${name} · ${lead} min before` : name;
+      }
+
+      const HEALTH = {
+        running: { label: 'Running', tone: 'ok', pulse: 'on' },
+        starting: { label: 'Starting', tone: 'warn', pulse: 'warn' },
+        stalled: { label: 'Stalled', tone: 'bad', pulse: 'bad' },
+        paused: { label: 'Paused', tone: 'plain', pulse: '' },
+      };
+
+      function render(data) {
+        const h = HEALTH[data.scheduler.health] || HEALTH.starting;
+        const next = data.upcoming[0];
+        document.getElementById('pulse').className = `pulse ${h.pulse}`;
+        document.getElementById('updated').textContent = `live · updated ${clock(data.now)}`;
+
+        document.getElementById('cards').innerHTML = [
+          ['Subscribers', `${data.subscribers.active}`],
+          ['Prayer pushes sent', `${data.scheduler.sent}`],
+          ['Prayer pushes failed', `${data.scheduler.failed}`],
+          ['Removed (expired)', `${data.scheduler.dropped}`],
+          ['Checks run', `${data.scheduler.ticks}`],
+        ]
+          .map(
+            ([label, value]) =>
+              `<div class="card"><p class="label">${label}</p><div class="value">${value}</div></div>`,
+          )
+          .join('');
+
+        document.getElementById('health').innerHTML = [
+          ['Status', `<span class="badge ${h.tone}">${h.label}</span>`],
+          ['Checks every', `<b>${data.scheduler.intervalSec} s</b>`],
+          ['Last check', `<b>${ago(data.scheduler.tickAgeSec)}</b>`],
+          ['Next push', next ? `<b>${until(next.at - Date.parse(data.now))}</b>` : '<b>none in 6 h</b>'],
+          ['Scheduled events / 6 h', `<b>${data.subscribers.nextEvents}</b>`],
+          ['Uptime', `<b>${duration(data.uptimeSec)}</b>`],
+        ]
+          .map(([label, value]) => `<div class="row"><span>${label}</span><span>${value}</span></div>`)
+          .join('');
+
+        document.getElementById('upcoming').innerHTML = data.upcoming.length
+          ? data.upcoming
+              .map(
+                (event) => `<li>
+                  <span class="when">${esc(event.pushTime || event.time || '')}</span>
+                  <span class="ev">${esc(eventName(event.prayer, event.kind, event.lead))}<span class="meta">${event.label ? ' · ' + esc(event.label) : ''}</span></span>
+                  <span class="rel meta">${until(event.at - Date.parse(data.now))}</span>
+                </li>`,
+              )
+              .join('')
+          : '<li class="empty">Nothing scheduled in the next six hours.</li>';
+
+        const subs = data.subscribers.list || [];
+        subscriberCount = subs.length;
+        const allButton = document.getElementById('testAll');
+        allButton.disabled = subs.length === 0;
+        allButton.title = subs.length === 0 ? 'No subscribers yet' : `Send a test notification to all ${plural(subs.length, 'device')}`;
+        document.getElementById('subs').innerHTML = subs.length
+          ? subs
+              .map(
+                (sub) => `<tr>
+                  <td><b>${esc(sub.label)}</b><div class="meta">${esc(sub.tz)}</div></td>
+                  <td>${sub.lang === 'ar' ? 'Arabic' : 'English'}</td>
+                  <td>${sub.prayers}/5 prayers${sub.reminders.length ? `<div class="meta">${sub.reminders.join(', ')} min before</div>` : ''}</td>
+                  <td class="time">${sub.lastSentAt ? clock(sub.lastSentAt) : '—'}</td>
+                  <td>
+                    <button class="btn" type="button" data-id="${esc(sub.id)}" data-label="${esc(sub.label)}">Send test</button>
+                    <div class="result" data-result="${esc(sub.id)}" aria-live="polite"></div>
+                  </td>
+                </tr>`,
+              )
+              .join('')
+          : '<tr><td colspan="5" class="empty">No subscribers yet. Turn on “Background alerts” in the app and this device will appear here.</td></tr>';
+
+        document.getElementById('recent').innerHTML = data.recent.length
+          ? data.recent
+              .map((entry) => {
+                const badge = {
+                  sent: '<span class="badge ok">Delivered</span>',
+                  failed: `<span class="badge bad">Failed${entry.statusCode ? ' ' + entry.statusCode : ''}</span>`,
+                  dropped: '<span class="badge warn">Expired</span>',
+                  error: '<span class="badge bad">Error</span>',
+                }[entry.result] || '<span class="badge plain">—</span>';
+                return `<tr>
+                  <td class="time">${clock(entry.at)}</td>
+                  <td>${esc(eventName(entry.prayer, entry.kind, entry.lead))}${entry.reason ? `<div class="meta">${esc(entry.reason)}</div>` : ''}</td>
+                  <td class="endpoint">${esc(entry.endpoint)}${entry.label ? `<div class="meta">${esc(entry.label)}</div>` : ''}</td>
+                  <td>${badge}</td>
+                </tr>`;
+              })
+              .join('')
+          : '<tr><td colspan="4" class="empty">No pushes yet. Alerts appear here as they go out.</td></tr>';
+      }
+
+      async function load() {
+        const errorBox = document.getElementById('error');
+        try {
+          const res = await fetch('/api/admin/stats', { credentials: 'same-origin', cache: 'no-store' });
+          if (res.status === 401) {
+            errorBox.hidden = false;
+            errorBox.textContent = 'Sign-in expired. Reload the page and enter the admin password again.';
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          errorBox.hidden = true;
+          lastFetchAt = Date.now();
+          render(data);
+        } catch (error) {
+          errorBox.hidden = false;
+          errorBox.textContent = `Could not reach the push server (${error.message}). Retrying…`;
+          document.getElementById('pulse').className = 'pulse bad';
+          document.getElementById('updated').textContent = 'offline';
+        }
+      }
+
+      document.getElementById('subs').addEventListener('click', async (event) => {
+        const button = event.target.closest('button[data-id]');
+        if (!button) return;
+        const id = button.dataset.id;
+        const result = document.querySelector(`[data-result="${id}"]`);
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        if (result) result.innerHTML = '';
+        try {
+          const res = await fetch('/api/admin/test-push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ id }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (result) {
+            result.innerHTML =
+              res.ok && data.ok
+                ? '<span class="badge ok">Sent</span>'
+                : `<span class="badge bad">${data.dropped ? 'Expired' : 'Failed'}${data.statusCode ? ' ' + data.statusCode : ''}</span>`;
+          }
+        } catch (error) {
+          if (result) result.innerHTML = '<span class="badge bad">Network error</span>';
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Send test';
+          // let the result badge show before the table re-renders
+          setTimeout(load, 2600);
+        }
+      });
+
+      // Two-step confirmation: the first click only arms the button.
+      let subscriberCount = 0;
+      let armed = false;
+      let armTimer = null;
+
+      const bulkResult = () => document.getElementById('bulkResult');
+
+      function disarm() {
+        armed = false;
+        clearTimeout(armTimer);
+        const button = document.getElementById('testAll');
+        button.classList.remove('danger');
+        button.textContent = 'Send test to all';
+        document.getElementById('testAllCancel').hidden = true;
+      }
+
+      function arm() {
+        armed = true;
+        const button = document.getElementById('testAll');
+        button.classList.add('danger');
+        button.textContent = `Confirm send to ${plural(subscriberCount, 'device')}`;
+        document.getElementById('testAllCancel').hidden = false;
+        bulkResult().innerHTML = '<span class="meta">Press again to deliver a test notification to every device.</span>';
+        armTimer = setTimeout(() => {
+          disarm();
+          if (!bulkResult().querySelector('.badge')) bulkResult().innerHTML = '';
+        }, 6000);
+      }
+
+      document.getElementById('testAllCancel').addEventListener('click', () => {
+        disarm();
+        bulkResult().innerHTML = '';
+      });
+
+      document.getElementById('testAll').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        if (!armed) {
+          arm();
+          return;
+        }
+        disarm();
+        const out = bulkResult();
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        out.innerHTML = '<span class="meta">Delivering to every device…</span>';
+        try {
+          const res = await fetch('/api/admin/test-all', {
+            method: 'POST',
+            credentials: 'same-origin',
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const parts = [`${data.sent} of ${plural(data.total, 'device')} accepted`];
+          if (data.failed) parts.push(`${data.failed} failed`);
+          if (data.removed) parts.push(`${data.removed} removed`);
+          const seconds = typeof data.tookMs === 'number' ? `${(data.tookMs / 1000).toFixed(1)} s` : '';
+          out.innerHTML =
+            `<span class="badge ${data.failed ? 'warn' : 'ok'}">${esc(parts.join(' · '))}</span>` +
+            (seconds ? `<span class="meta">· ${seconds}</span>` : '');
+        } catch (error) {
+          out.innerHTML = `<span class="badge bad">${esc(error.message)}</span>`;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Send test to all';
+          button.classList.remove('danger');
+          document.getElementById('testAllCancel').hidden = true;
+          setTimeout(load, 2800);
+        }
+      });
+
+      load();
+      setInterval(load, REFRESH_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - lastFetchAt > 5000) load();
+      });
+    </script>
+  </body>
+</html>

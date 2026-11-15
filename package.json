@@ -1,0 +1,18 @@
+{
+  "name": "noor-prayer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Noor Prayer \u2014 prayer times, Qibla compass and Adhan notifications (offline-first PWA).",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node tests/run-tests.mjs && node tests/push.test.mjs",
+    "fixtures": "node tests/fetch-fixtures.mjs",
+    "start:static": "node scripts/serve.mjs",
+    "test:calc": "node tests/run-tests.mjs",
+    "test:push": "node tests/push.test.mjs"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
