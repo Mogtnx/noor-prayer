@@ -44,6 +44,10 @@ and tested — nothing is a mock.
 npm test        # 740 prayer/Qibla checks + 107 push checks, all passing
 ```
 
+`.github/workflows/tests.yml` runs both suites on every push and pull request
+(Node 22, `npm ci`), so a regression in the app or the push server fails the
+check before it merges.
+
 ---
 
 ## 2. Moving it into Code mode
