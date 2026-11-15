@@ -68,12 +68,17 @@ npm test      # should print 740 + 107 checks passing
 The archive contains the full source (58 files, ~545 KB) and **no secrets**: VAPID
 keys, the admin password and subscriber data are regenerated on first start.
 
-### Route B — GitHub
+### Route B — GitHub (done)
 
-If you would rather keep it in a repository, push this project to GitHub from here
-and connect the repo in Code mode. Tell me the repository name and whether it
-should be private and I will create it and push; Code mode can then clone it
-directly.
+The project is published as a **private** repository:
+<https://github.com/Mogtnx/noor-prayer> (default branch `main`, 64 files, no
+secrets). Open it in Code mode by connecting GitHub, or clone it:
+
+```bash
+gh repo clone Mogtnx/noor-prayer
+cd noor-prayer
+npm ci && npm test
+```
 
 ### Route C — same machine, different agent
 
