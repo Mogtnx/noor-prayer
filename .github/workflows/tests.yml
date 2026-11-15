@@ -37,3 +37,9 @@ jobs:
 
       - name: Push server & dashboard (107 checks)
         run: npm run test:push
+
+      - name: Native schedule planner (36 checks)
+        run: npm run test:native
+
+      - name: Build web bundle and sync Capacitor
+        run: npm run cap:sync

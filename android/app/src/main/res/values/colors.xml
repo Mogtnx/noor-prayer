@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Referenced by AppTheme in styles.xml; the Capacitor template leaves these
+         undefined, which fails the Gradle build with "resource color/colorPrimary
+         not found". Values follow the app's palette. -->
+    <color name="colorPrimary">#1f6f54</color>
+    <color name="colorPrimaryDark">#04231c</color>
+    <color name="colorAccent">#d9b45b</color>
+    <color name="noorBackground">#04231c</color>
+    <color name="noorBar">#04231c</color>
+</resources>

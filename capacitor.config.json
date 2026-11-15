@@ -1,0 +1,20 @@
+{
+  "appId": "com.mogtnx.noorprayer",
+  "appName": "Noor Prayer",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#04231c",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_noor",
+      "iconColor": "#1f6f54"
+    }
+  }
+}

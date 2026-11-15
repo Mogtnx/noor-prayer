@@ -50,6 +50,17 @@ import {
   serverAvailable,
   syncPush,
 } from './push.js';
+import {
+  disableNativeAlerts,
+  enableNativeAlerts,
+  isNativeApp,
+  lastNativeSchedule,
+  nativeAlertStatus,
+  nativeDebugInfo,
+  openExactAlarmSettings,
+  refreshNativeAlerts,
+  sendNativeTest,
+} from './native.js';
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */
@@ -135,6 +146,7 @@ function persistSettings() {
 function saveSettings() {
   persistSettings();
   syncPushSettingsSoon();
+  syncNativeScheduleSoon();
 }
 
 const cache = {
@@ -1053,6 +1065,30 @@ function renderSettings() {
 
   // Background alerts
   $('#pushEnabled')?.addEventListener('change', async (event) => {
+    if (isNativeApp()) {
+      if (event.target.checked) {
+        const result = await enableNativeAlerts(pushPayload());
+        if (!result.ok) {
+          settings.pushEnabled = false;
+          persistSettings();
+          event.target.checked = false;
+          renderPushCard();
+          toast(t(settings.lang, result.reason === 'permission' ? 'pushNeedsPermission' : 'pushSyncFailed'));
+          return;
+        }
+        settings.pushEnabled = true;
+        persistSettings();
+        renderPushCard();
+        toast(t(settings.lang, 'pushActive'));
+      } else {
+        await disableNativeAlerts();
+        settings.pushEnabled = false;
+        persistSettings();
+        renderPushCard();
+        toast(t(settings.lang, 'nativeOff'));
+      }
+      return;
+    }
     if (event.target.checked) {
       toast(t(settings.lang, 'pushSyncing'));
       const result = await enablePush(pushPayload());
@@ -1077,7 +1113,18 @@ function renderSettings() {
     }
   });
 
+  $('#btnExactAlarm')?.addEventListener('click', async () => {
+    const opened = await openExactAlarmSettings();
+    if (!opened) toast(t(settings.lang, 'nativeExactAlarmManual'));
+    setTimeout(() => renderPushCard(), 1200);
+  });
+
   $('#btnPushTest')?.addEventListener('click', async () => {
+    if (isNativeApp()) {
+      const result = await sendNativeTest(pushPayload());
+      toast(t(settings.lang, result.ok ? 'nativeTestSent' : 'nativeTestFailed'));
+      return;
+    }
     const subscription = await currentSubscription();
     if (!subscription) {
       toast(t(settings.lang, 'pushOff'));
@@ -1387,7 +1434,59 @@ function pushReasonMessage(reason) {
   }
 }
 
+let nativeSyncTimer = null;
+
+/** Push setting changes into the OS schedule without prompting again. */
+function syncNativeScheduleSoon() {
+  if (!isNativeApp() || !settings.pushEnabled) return;
+  clearTimeout(nativeSyncTimer);
+  nativeSyncTimer = setTimeout(() => {
+    refreshNativeAlerts(pushPayload())
+      .catch(() => {})
+      .finally(() => renderPushCard());
+  }, 900);
+}
+
+async function renderNativeCard() {
+  const toggle = $('#pushEnabled');
+  const status = $('#pushStatus');
+  const test = $('#btnPushTest');
+  const badge = $('#pushBadge');
+  const hint = $('#pushHint');
+  const exactBtn = $('#btnExactAlarm');
+  if (!toggle || !status) return;
+
+  toggle.checked = Boolean(settings.pushEnabled);
+  toggle.disabled = false;
+  if (hint) hint.textContent = t(settings.lang, 'nativeHint');
+  const limits = $('#notificationLimits');
+  if (limits) limits.textContent = t(settings.lang, 'nativeLimitsText');
+
+  const { permission, exactAlarm } = await nativeAlertStatus();
+  const scheduled = lastNativeSchedule().count;
+
+  let text = t(settings.lang, 'nativeOff');
+  if (settings.pushEnabled && permission === 'denied') text = t(settings.lang, 'pushNeedsPermission');
+  else if (settings.pushEnabled) text = `${t(settings.lang, 'nativeActive')} ${scheduled}`;
+  status.textContent = text;
+
+  if (test) test.disabled = !settings.pushEnabled;
+  if (badge) {
+    badge.hidden = !settings.pushEnabled;
+    badge.textContent = t(settings.lang, 'pushActive');
+  }
+  if (exactBtn) {
+    const needsExact = settings.pushEnabled && exactAlarm === 'denied';
+    exactBtn.hidden = !needsExact;
+    if (needsExact) status.textContent = `${text} · ${t(settings.lang, 'nativeExactAlarm')}`;
+  }
+}
+
 function renderPushCard() {
+  if (isNativeApp()) {
+    renderNativeCard().catch(() => {});
+    return;
+  }
   const toggle = $('#pushEnabled');
   const status = $('#pushStatus');
   const test = $('#btnPushTest');
@@ -1411,7 +1510,23 @@ function renderPushCard() {
   }
 }
 
+async function initNativeUi() {
+  window.__noorNative = nativeDebugInfo();
+  renderPushCard();
+  if (settings.pushEnabled) {
+    await refreshNativeAlerts(pushPayload()).catch(() => {});
+    renderPushCard();
+  }
+  // Android can revoke permissions or kill alarms while the app is backgrounded.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    renderPushCard();
+    if (settings.pushEnabled) refreshNativeAlerts(pushPayload()).catch(() => {});
+  });
+}
+
 async function initPushUi() {
+  if (isNativeApp()) return initNativeUi();
   pushServerReady = await serverAvailable();
   renderPushCard();
   if (settings.pushEnabled && pushServerReady) {
@@ -1872,6 +1987,9 @@ function openLocationDialog() {
 /* ------------------------------------------------------------------ */
 
 function registerServiceWorker() {
+  // The native shell serves the app from its own origin; a service worker there
+  // would only add a stale cache layer over assets that ship with the APK.
+  if (isNativeApp()) return;
   if (!('serviceWorker' in navigator)) return;
   // Register straight away: push subscriptions need an active worker, and a
   // late "load" event must never leave the app without one.

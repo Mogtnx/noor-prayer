@@ -3,16 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Noor Prayer \u2014 prayer times, Qibla compass and Adhan notifications (offline-first PWA).",
+  "description": "Noor Prayer — prayer times, Qibla compass and Adhan notifications (offline-first PWA).",
   "scripts": {
     "start": "node server/index.mjs",
-    "test": "node tests/run-tests.mjs && node tests/push.test.mjs",
+    "test": "node tests/run-tests.mjs && node tests/native-plan.test.mjs && node tests/push.test.mjs",
     "fixtures": "node tests/fetch-fixtures.mjs",
     "start:static": "node scripts/serve.mjs",
     "test:calc": "node tests/run-tests.mjs",
-    "test:push": "node tests/push.test.mjs"
+    "test:push": "node tests/push.test.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "cap:sync": "npm run build:web && cap sync android",
+    "cap:open": "cap open android",
+    "test:native": "node tests/native-plan.test.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.1",
     "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Noor Prayer</string>
+    <string name="title_activity_main">Noor Prayer</string>
+    <string name="package_name">com.mogtnx.noorprayer</string>
+    <string name="custom_url_scheme">com.mogtnx.noorprayer</string>
+</resources>

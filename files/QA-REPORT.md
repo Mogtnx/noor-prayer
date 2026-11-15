@@ -16,12 +16,13 @@ replaced or removed). It is a single-page, offline-first PWA:
 | Offline | `sw.js` app-shell cache, `localStorage` settings/month cache, IndexedDB for the adhan file |
 | Background alerts | `server/` (VAPID Web Push + 20 s scheduler) + `js/push.js` + service-worker push handler |
 | Delivery dashboard | `/admin` (HTTP Basic auth) + `/api/admin/stats`; subscriber counts, scheduler health, upcoming pushes, recent deliveries, per-device test pushes |
+| Android app | Capacitor 8 shell (`android/`), on-device scheduling via `@capacitor/local-notifications`, exact alarms, POST_NOTIFICATIONS, 7-day plan re-computed on launch/resume/settings change |
 | Languages | English + العربية with full RTL (`js/i18n.js`) |
 | Design | Emerald/gold, dark + light + system themes, self-hosted Amiri/Manrope fonts |
 
 ## 2. Automated test results
 
-`npm test` → **740 prayer/Qibla checks + 107 push checks passed, 0 failed**.
+`npm test` → **740 prayer/Qibla checks + 36 native-schedule checks + 107 push checks passed, 0 failed**.
 
 * **102 reference rows** (17 cities × 6 dates across seasons and both DST sides) compared
   against published authority timetables fetched by `tests/fetch-fixtures.mjs`.
@@ -133,7 +134,7 @@ location dialog with search, self-test dialog and the Qibla view were exercised 
 
 ```bash
 npm start          # app + push server  → http://localhost:3001
-npm test           # 740 prayer/Qibla checks + 107 push checks
+npm test           # 740 prayer/Qibla + 36 native-schedule + 107 push checks
 npm run test:calc  # prayer/Qibla only
 npm run test:push  # push server only
 npm run fixtures   # refresh reference timetables (needs network)

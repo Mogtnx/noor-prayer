@@ -432,7 +432,7 @@
                     <span class="pill" id="adhanFileStatus" hidden data-i18n="adhanFileReady">Custom Adhan ready</span>
                   </div>
                 </div>
-                <p class="hint warn" data-i18n="notificationLimitsText"></p>
+                <p class="hint warn" id="notificationLimits" data-i18n="notificationLimitsText"></p>
               </div>
 
               <div class="card wide">
@@ -447,9 +447,10 @@
                     <span class="track"></span>
                   </label>
                 </div>
-                <p class="hint" data-i18n="pushHint"></p>
+                <p class="hint" id="pushHint" data-i18n="pushHint"></p>
                 <div class="row actions wrap">
                   <button class="btn ghost small" id="btnPushTest" data-i18n="pushTest">Send a background test</button>
+                  <button class="btn ghost small" id="btnExactAlarm" hidden data-i18n="allowExactAlarms">Allow exact alarms</button>
                   <span class="pill" id="pushBadge" hidden data-i18n="pushActive"></span>
                 </div>
               </div>
